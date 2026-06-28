@@ -9,8 +9,8 @@
 
 'use strict';
 
-const SUPABASE_URL = '__SUPABASE_URL__';
-const SUPABASE_ANON_KEY = '__SUPABASE_ANON_KEY__';
+const SUPABASE_URL = 'https://bgfmatmznqkcvfyphufq.supabase.co/rest/v1/';
+const SUPABASE_ANON_KEY = 'sb_publishable_mTzZiWF7W2Nv0P-xCa55rw_GfKwU9yO';
 
 // Guard: catch missing config early with a clear message
 if (SUPABASE_URL.includes('__') || SUPABASE_ANON_KEY.includes('__')) {
