@@ -1,0 +1,1065 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+<meta name="description" content="JobReady AI — ATS Resume Scorer and AI Resume Builder. Free for job seekers in India.">
+<meta name="robots" content="noindex">
+<title>JobReady AI — App</title>
+<link rel="canonical" href="https://jobreadyai.com/app.html">
+<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>⚡</text></svg>">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&display=swap" rel="stylesheet">
+
+<!-- Supabase CDN -->
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<!-- PDF.js CDN -->
+<script src="https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.min.js"></script>
+<!-- Razorpay -->
+<script src="https://checkout.razorpay.com/v1/checkout.js"></script>
+
+<style>
+/* ── Reset & Variables ───────────────────────────────────── */
+*,*::before,*::after{margin:0;padding:0;box-sizing:border-box;}
+:root{
+  --navy:#0F172A;--navy2:#1E293B;--navy3:#0D1526;
+  --blue:#3B82F6;--blue2:#60A5FA;
+  --violet:#7C3AED;--violet2:#A78BFA;
+  --white:#F8FAFC;--gray:#94A3B8;--gray2:#64748B;
+  --border:#1E293B;--card:#111827;
+  --green:#22C55E;--red:#EF4444;--yellow:#F59E0B;
+  --radius:12px;--radius-sm:8px;
+}
+html{scroll-behavior:smooth;-webkit-text-size-adjust:100%;}
+body{font-family:'Inter',system-ui,sans-serif;background:var(--navy);color:var(--white);
+  min-height:100vh;display:flex;flex-direction:column;-webkit-font-smoothing:antialiased;}
+button{font-family:inherit;cursor:pointer;}
+a{color:inherit;}
+img{max-width:100%;height:auto;}
+
+/* ── Focus styles (accessibility) ───────────────────────── */
+:focus-visible{outline:2px solid var(--blue);outline-offset:2px;border-radius:4px;}
+button:focus-visible,a:focus-visible,input:focus-visible,textarea:focus-visible,select:focus-visible{
+  outline:2px solid var(--blue);outline-offset:2px;}
+
+/* ── Skip link (accessibility) ──────────────────────────── */
+.skip-link{
+  position:absolute;top:-100%;left:1rem;
+  background:var(--blue);color:white;padding:0.5rem 1rem;
+  border-radius:0 0 8px 8px;font-size:0.85rem;font-weight:600;
+  z-index:9999;text-decoration:none;
+  transition:top 0.2s;
+}
+.skip-link:focus{top:0;}
+
+/* ── NAVBAR ─────────────────────────────────────────────── */
+.app-nav{
+  display:flex;align-items:center;justify-content:space-between;
+  padding:0.85rem 2rem;background:var(--navy3);
+  border-bottom:1px solid var(--border);
+  position:sticky;top:0;z-index:100;
+}
+.nav-logo{display:flex;align-items:center;gap:0.4rem;font-size:1.1rem;
+  font-weight:800;text-decoration:none;color:var(--white);}
+.nav-logo span{color:var(--blue);}
+.nav-tabs{display:flex;gap:0.25rem;}
+.nav-tab{
+  padding:0.45rem 1rem;border-radius:var(--radius-sm);font-size:0.85rem;
+  font-weight:600;cursor:pointer;border:none;background:transparent;
+  color:var(--gray);transition:all 0.2s;
+}
+.nav-tab:hover{color:var(--white);background:var(--navy2);}
+.nav-tab.active{background:var(--blue);color:white;}
+.nav-right{display:flex;align-items:center;gap:0.75rem;}
+.nav-auth-btns{display:flex;gap:0.5rem;}
+
+/* Buttons */
+.btn-sm{padding:0.4rem 0.9rem;border-radius:var(--radius-sm);font-size:0.82rem;
+  font-weight:600;cursor:pointer;transition:all 0.2s;border:none;}
+.btn-sm.outline{background:transparent;border:1.5px solid var(--border);color:var(--white);}
+.btn-sm.outline:hover{border-color:var(--blue);color:var(--blue);}
+.btn-sm.primary{background:var(--blue);color:white;}
+.btn-sm.primary:hover{background:#2563EB;}
+.btn-sm.pro{background:linear-gradient(135deg,var(--blue),var(--violet));color:white;}
+.btn-sm:disabled{opacity:0.5;cursor:not-allowed;}
+
+/* Nav user */
+.nav-user{display:none;align-items:center;gap:0.6rem;position:relative;}
+.nav-avatar{
+  width:34px;height:34px;border-radius:50%;
+  background:linear-gradient(135deg,var(--blue),var(--violet));
+  display:flex;align-items:center;justify-content:center;
+  font-size:0.78rem;font-weight:700;cursor:pointer;
+  border:2px solid transparent;transition:border-color 0.2s;
+  user-select:none;
+}
+.nav-avatar:hover{border-color:var(--blue);}
+.plan-badge{font-size:0.65rem;font-weight:800;padding:0.2rem 0.5rem;
+  border-radius:4px;letter-spacing:0.05em;}
+.plan-badge.free{background:rgba(148,163,184,0.15);color:var(--gray);}
+.plan-badge.pro{background:linear-gradient(135deg,var(--blue),var(--violet));color:white;}
+
+/* Dropdown */
+.user-dropdown{
+  position:absolute;top:calc(100% + 0.6rem);right:0;
+  background:var(--card);border:1px solid var(--border);
+  border-radius:var(--radius);min-width:180px;padding:0.5rem;
+  box-shadow:0 20px 60px rgba(0,0,0,0.5);display:none;z-index:200;
+}
+.user-dropdown.open{display:block;}
+.dropdown-item{
+  display:block;width:100%;padding:0.6rem 0.75rem;border-radius:var(--radius-sm);
+  font-size:0.85rem;font-weight:500;cursor:pointer;color:var(--gray);
+  transition:all 0.15s;text-decoration:none;border:none;background:none;text-align:left;
+}
+.dropdown-item:hover{background:var(--navy2);color:var(--white);}
+.dropdown-item.danger:hover{background:rgba(239,68,68,0.1);color:var(--red);}
+.dropdown-divider{height:1px;background:var(--border);margin:0.4rem 0;}
+
+/* ── MAIN ────────────────────────────────────────────────── */
+.app-main{flex:1;display:flex;flex-direction:column;}
+.tab-content{display:none;}
+.tab-content.active{display:block;animation:fadeIn 0.2s ease;}
+@keyframes fadeIn{from{opacity:0;transform:translateY(6px)}to{opacity:1;transform:translateY(0)}}
+
+/* ── DASHBOARD ───────────────────────────────────────────── */
+.dashboard{padding:2rem;max-width:900px;margin:0 auto;width:100%;}
+.dash-header{margin-bottom:1.75rem;}
+#dashWelcome{font-size:1.5rem;font-weight:800;letter-spacing:-0.02em;margin-bottom:0.25rem;}
+.dash-sub{font-size:0.88rem;color:var(--gray);}
+.dash-plan-badge{
+  display:inline-block;margin-top:0.5rem;font-size:0.72rem;font-weight:800;
+  padding:0.25rem 0.75rem;border-radius:50px;letter-spacing:0.08em;
+}
+.dash-plan-badge.free{background:rgba(148,163,184,0.1);border:1px solid var(--border);color:var(--gray);}
+.dash-plan-badge.pro{background:linear-gradient(135deg,var(--blue),var(--violet));color:white;}
+
+/* Usage cards */
+.usage-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:1rem;margin-bottom:1.75rem;}
+.usage-card{background:var(--card);border:1px solid var(--border);border-radius:var(--radius);padding:1.25rem;}
+.usage-card-title{font-size:0.75rem;font-weight:600;color:var(--gray);
+  text-transform:uppercase;letter-spacing:0.08em;margin-bottom:0.75rem;}
+.counter-num{font-size:2rem;font-weight:900;line-height:1;}
+.counter-label{font-size:0.72rem;color:var(--gray);margin:0.2rem 0 0.5rem;}
+.counter-bar{height:4px;background:var(--border);border-radius:2px;overflow:hidden;}
+.counter-fill{height:100%;border-radius:2px;}
+
+/* Skeleton loaders */
+.counter-skeleton{padding:0.1rem 0;}
+.skel{background:linear-gradient(90deg,var(--border) 25%,var(--navy2) 50%,var(--border) 75%);
+  background-size:200% 100%;animation:shimmer 1.5s infinite;border-radius:4px;}
+.skel-num{height:2rem;width:2.5rem;margin-bottom:0.4rem;}
+.skel-label{height:0.75rem;width:6rem;margin-bottom:0.5rem;}
+.skel-bar{height:4px;width:100%;border-radius:2px;}
+@keyframes shimmer{0%{background-position:200% 0}100%{background-position:-200% 0}}
+
+/* Onboarding */
+.onboarding-card{
+  background:linear-gradient(135deg,rgba(59,130,246,0.08),rgba(124,58,237,0.08));
+  border:1px solid rgba(59,130,246,0.2);border-radius:var(--radius);
+  padding:2rem;text-align:center;margin-bottom:1.75rem;
+}
+.onboarding-icon{font-size:2.5rem;margin-bottom:0.75rem;}
+.onboarding-card h3{font-size:1.1rem;font-weight:800;margin-bottom:0.5rem;}
+.onboarding-card p{font-size:0.88rem;color:var(--gray);line-height:1.6;margin-bottom:1.25rem;}
+.onboarding-steps{display:flex;flex-direction:column;gap:0.6rem;text-align:left;max-width:380px;margin:0 auto;}
+.onboarding-step{display:flex;align-items:center;gap:0.75rem;font-size:0.85rem;color:var(--gray);}
+.step-num{width:24px;height:24px;background:var(--blue);border-radius:50%;
+  display:flex;align-items:center;justify-content:center;font-size:0.72rem;
+  font-weight:800;color:white;flex-shrink:0;}
+
+/* Reset time */
+.dash-reset{font-size:0.78rem;color:var(--gray2);margin-bottom:1.75rem;
+  display:flex;align-items:center;gap:0.4rem;}
+
+/* Quick actions */
+.quick-actions{display:grid;grid-template-columns:repeat(2,1fr);gap:1rem;margin-bottom:1.75rem;}
+.quick-btn{
+  background:var(--card);border:1px solid var(--border);border-radius:var(--radius);
+  padding:1.25rem 1.5rem;cursor:pointer;transition:all 0.2s;
+  text-align:left;display:flex;align-items:center;gap:1rem;
+}
+.quick-btn:hover{border-color:var(--blue);transform:translateY(-2px);}
+.quick-icon{width:42px;height:42px;border-radius:10px;display:flex;
+  align-items:center;justify-content:center;font-size:1.2rem;flex-shrink:0;}
+.quick-icon.blue{background:rgba(59,130,246,0.15);}
+.quick-icon.violet{background:rgba(124,58,237,0.15);}
+.quick-title{font-size:0.92rem;font-weight:700;margin-bottom:0.15rem;}
+.quick-sub{font-size:0.75rem;color:var(--gray);}
+
+/* Upgrade banner */
+#upgradeBanner{
+  background:linear-gradient(135deg,rgba(59,130,246,0.08),rgba(124,58,237,0.08));
+  border:1px solid rgba(59,130,246,0.15);border-radius:var(--radius);
+  padding:1.25rem 1.5rem;display:flex;
+  align-items:center;justify-content:space-between;gap:1rem;flex-wrap:wrap;
+}
+.upgrade-text h4{font-size:0.95rem;font-weight:700;margin-bottom:0.2rem;}
+.upgrade-text p{font-size:0.82rem;color:var(--gray);}
+.btn-upgrade{
+  padding:0.55rem 1.25rem;
+  background:linear-gradient(135deg,var(--blue),var(--violet));
+  border:none;border-radius:var(--radius-sm);color:white;
+  font-size:0.85rem;font-weight:700;cursor:pointer;white-space:nowrap;
+  transition:opacity 0.2s;
+}
+.btn-upgrade:hover{opacity:0.9;}
+
+/* ── ATS SCORER ──────────────────────────────────────────── */
+.tool-page{padding:2rem;max-width:960px;margin:0 auto;width:100%;}
+.tool-header{margin-bottom:1.75rem;}
+.tool-title{font-size:1.5rem;font-weight:800;letter-spacing:-0.02em;margin-bottom:0.3rem;}
+.tool-sub{font-size:0.88rem;color:var(--gray);}
+.usage-indicator{
+  display:inline-flex;align-items:center;gap:0.4rem;
+  background:var(--card);border:1px solid var(--border);
+  border-radius:50px;padding:0.3rem 0.75rem;
+  font-size:0.75rem;font-weight:600;margin-top:0.5rem;
+}
+.usage-dot{width:7px;height:7px;border-radius:50%;flex-shrink:0;}
+.usage-dot.green{background:var(--green);}
+.usage-dot.yellow{background:var(--yellow);}
+.usage-dot.red{background:var(--red);}
+
+/* ATS Inputs */
+.ats-inputs{display:grid;grid-template-columns:1fr 1fr;gap:1.5rem;margin-bottom:1.5rem;}
+.input-card{background:var(--card);border:1px solid var(--border);border-radius:var(--radius);padding:1.25rem;}
+.input-label{font-size:0.78rem;font-weight:700;color:var(--gray);
+  text-transform:uppercase;letter-spacing:0.08em;margin-bottom:0.75rem;display:flex;align-items:center;gap:0.4rem;}
+.drop-zone{
+  border:2px dashed var(--border);border-radius:10px;padding:1.25rem;
+  text-align:center;cursor:pointer;transition:all 0.2s;margin-bottom:0.75rem;
+}
+.drop-zone:hover,.drop-zone.drag-over{border-color:var(--blue);background:rgba(59,130,246,0.05);}
+.drop-zone p{font-size:0.8rem;color:var(--gray);margin-top:0.4rem;}
+.textarea-input{
+  width:100%;background:var(--navy2);border:1.5px solid var(--border);
+  border-radius:var(--radius-sm);padding:0.85rem;color:var(--white);
+  font-size:0.85rem;font-family:'Inter',system-ui,sans-serif;
+  resize:vertical;min-height:160px;line-height:1.5;
+  transition:border-color 0.2s;outline:none;
+}
+.textarea-input:focus{border-color:var(--blue);}
+.textarea-input::placeholder{color:var(--gray2);}
+.char-count{font-size:0.7rem;color:var(--gray2);text-align:right;margin-top:0.25rem;}
+.char-count.warn{color:var(--yellow);}
+.char-count.over{color:var(--red);}
+
+.btn-score{
+  width:100%;padding:1rem;
+  background:linear-gradient(135deg,var(--blue),var(--violet));
+  border:none;border-radius:var(--radius);color:white;
+  font-size:1rem;font-weight:700;cursor:pointer;transition:all 0.2s;margin-bottom:1.5rem;
+}
+.btn-score:hover:not(:disabled){transform:translateY(-2px);box-shadow:0 8px 30px rgba(59,130,246,0.3);}
+.btn-score:disabled{opacity:0.6;cursor:not-allowed;transform:none;}
+
+/* Loading */
+#atsLoading{display:none;flex-direction:column;align-items:center;justify-content:center;padding:4rem 2rem;text-align:center;}
+.loading-ring{width:56px;height:56px;border:4px solid var(--border);
+  border-top-color:var(--blue);border-radius:50%;animation:spin 0.9s linear infinite;margin:0 auto 1.5rem;}
+@keyframes spin{to{transform:rotate(360deg)}}
+.loading-msg{font-size:1rem;font-weight:600;margin-bottom:0.5rem;}
+.loading-sub{font-size:0.83rem;color:var(--gray);}
+.loading-progress{
+  width:200px;height:4px;background:var(--border);border-radius:2px;
+  margin:1rem auto 0;overflow:hidden;
+}
+.loading-progress-bar{
+  height:100%;background:linear-gradient(90deg,var(--blue),var(--violet));
+  border-radius:2px;animation:loadBar 2.5s ease infinite;
+}
+@keyframes loadBar{0%{width:0%}70%{width:85%}100%{width:85%}}
+
+/* Results */
+#atsResults{display:none;}
+.results-header{display:flex;justify-content:space-between;align-items:flex-start;
+  margin-bottom:1.5rem;flex-wrap:wrap;gap:1rem;}
+.results-actions{display:flex;gap:0.75rem;flex-wrap:wrap;}
+.btn-action{
+  padding:0.5rem 1rem;border-radius:var(--radius-sm);font-size:0.82rem;
+  font-weight:600;cursor:pointer;transition:all 0.2s;
+  border:1.5px solid var(--border);background:transparent;color:var(--white);
+}
+.btn-action:hover{border-color:var(--blue);color:var(--blue);}
+.btn-action.primary{background:var(--blue);border-color:var(--blue);color:white;}
+.btn-action.primary:hover{background:#2563EB;}
+.btn-action:disabled{opacity:0.5;cursor:not-allowed;}
+
+/* Score ring */
+.score-display{background:var(--card);border:1px solid var(--border);
+  border-radius:var(--radius);padding:2rem;text-align:center;margin-bottom:1.5rem;}
+.score-ring-wrap{position:relative;width:140px;height:140px;margin:0 auto 1rem;}
+.score-ring-wrap svg{transform:rotate(-90deg);}
+.score-ring-wrap .score-center{position:absolute;inset:0;display:flex;
+  flex-direction:column;align-items:center;justify-content:center;}
+#atsScoreNum{font-size:2.8rem;font-weight:900;line-height:1;}
+#atsScoreLabel{font-size:0.72rem;font-weight:700;letter-spacing:0.05em;margin-top:0.2rem;}
+#atsSummary{font-size:0.9rem;color:var(--gray);max-width:540px;margin:0.75rem auto 0;line-height:1.65;}
+
+/* Sub scores */
+.sub-scores-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:1rem;margin-bottom:1.5rem;}
+.sub-score-card{background:var(--card);border:1px solid var(--border);border-radius:var(--radius);padding:1rem;}
+.sub-score-card .label{font-size:0.72rem;color:var(--gray);font-weight:600;
+  text-transform:uppercase;letter-spacing:0.08em;margin-bottom:0.5rem;}
+.sub-score-bar{height:6px;background:var(--border);border-radius:3px;overflow:hidden;margin-bottom:0.3rem;}
+.sub-score-fill{height:100%;border-radius:3px;transition:width 0.8s ease;}
+.sub-score-num{font-size:1.1rem;font-weight:800;}
+
+/* Keywords */
+.keywords-grid{display:grid;grid-template-columns:1fr 1fr;gap:1rem;margin-bottom:1.5rem;}
+.kw-card{background:var(--card);border:1px solid var(--border);border-radius:var(--radius);padding:1rem;}
+.kw-card-title{font-size:0.75rem;font-weight:700;text-transform:uppercase;
+  letter-spacing:0.08em;margin-bottom:0.75rem;}
+.kw-card-title.found-title{color:var(--green);}
+.kw-card-title.missing-title{color:var(--red);}
+.kw-chip{display:inline-block;padding:0.25rem 0.6rem;border-radius:5px;
+  font-size:0.75rem;font-weight:600;margin:0.2rem 0.15rem;}
+.kw-chip.found{background:rgba(34,197,94,0.1);color:#86EFAC;border:1px solid rgba(34,197,94,0.2);}
+.kw-chip.missing{background:rgba(239,68,68,0.1);color:#FCA5A5;border:1px solid rgba(239,68,68,0.15);}
+
+/* Section checks */
+.section-checks{display:flex;flex-wrap:wrap;gap:0.5rem;margin-bottom:1.5rem;}
+.section-check{padding:0.3rem 0.75rem;border-radius:6px;font-size:0.78rem;font-weight:600;}
+.section-check.ok{background:rgba(34,197,94,0.1);color:#86EFAC;border:1px solid rgba(34,197,94,0.2);}
+.section-check.missing{background:rgba(239,68,68,0.1);color:#FCA5A5;border:1px solid rgba(239,68,68,0.15);}
+
+/* Suggestions */
+.section-title-sm{font-size:0.88rem;font-weight:700;margin-bottom:0.75rem;
+  display:flex;align-items:center;justify-content:space-between;}
+.suggestions-list{display:flex;flex-direction:column;gap:0.75rem;margin-bottom:1.5rem;}
+.suggestion-card{background:var(--card);border:1px solid var(--border);border-radius:var(--radius);padding:1.1rem;}
+.sug-header{display:flex;align-items:center;gap:0.6rem;margin-bottom:0.5rem;}
+.sug-num{width:24px;height:24px;background:var(--blue);border-radius:50%;
+  display:flex;align-items:center;justify-content:center;font-size:0.72rem;font-weight:800;flex-shrink:0;}
+.sug-priority{font-size:0.65rem;font-weight:800;padding:0.2rem 0.5rem;
+  border-radius:4px;letter-spacing:0.05em;text-transform:uppercase;}
+.sug-priority.high{background:rgba(239,68,68,0.15);color:#FCA5A5;}
+.sug-priority.medium{background:rgba(245,158,11,0.15);color:#FCD34D;}
+.sug-priority.low{background:rgba(34,197,94,0.15);color:#86EFAC;}
+.sug-issue{font-size:0.85rem;color:var(--gray);margin-bottom:0.4rem;}
+.sug-fix{font-size:0.88rem;color:var(--white);font-weight:500;}
+.btn-copy-sug{
+  background:none;border:1px solid var(--border);border-radius:5px;
+  color:var(--gray);font-size:0.72rem;font-weight:600;padding:0.2rem 0.5rem;
+  cursor:pointer;margin-left:auto;transition:all 0.2s;
+}
+.btn-copy-sug:hover{border-color:var(--blue);color:var(--blue);}
+
+/* Quick fixes */
+.quickfixes-list{display:flex;flex-direction:column;gap:0.75rem;margin-bottom:1.5rem;}
+.quickfix-card{background:var(--card);border:1px solid var(--border);border-radius:var(--radius);padding:1rem;}
+.qf-badge{display:inline-block;font-size:0.65rem;font-weight:800;padding:0.15rem 0.5rem;
+  border-radius:3px;margin-right:0.5rem;letter-spacing:0.05em;text-transform:uppercase;}
+.qf-badge.before{background:rgba(239,68,68,0.15);color:#FCA5A5;}
+.qf-badge.after{background:rgba(34,197,94,0.15);color:#86EFAC;}
+.qf-before{font-size:0.85rem;color:var(--gray);margin-bottom:0.4rem;}
+.qf-arrow{text-align:center;color:var(--blue);font-size:1.2rem;margin:0.3rem 0;}
+.qf-after{font-size:0.88rem;color:var(--white);}
+
+/* Error state */
+.ats-error{
+  background:rgba(239,68,68,0.08);border:1px solid rgba(239,68,68,0.2);
+  border-radius:var(--radius);padding:1.5rem;text-align:center;
+  display:none;
+}
+.ats-error-icon{font-size:2rem;margin-bottom:0.75rem;}
+.ats-error h3{font-size:1rem;font-weight:700;margin-bottom:0.5rem;color:#FCA5A5;}
+.ats-error p{font-size:0.85rem;color:var(--gray);margin-bottom:1rem;}
+
+/* ── MODALS ──────────────────────────────────────────────── */
+.modal-overlay{
+  position:fixed;inset:0;background:rgba(0,0,0,0.72);
+  backdrop-filter:blur(4px);z-index:1000;
+  display:none;align-items:center;justify-content:center;padding:1rem;
+}
+.modal-overlay.open{display:flex;}
+.modal-box{
+  background:var(--card);border:1px solid var(--border);
+  border-radius:20px;padding:2rem;width:100%;max-width:420px;
+  position:relative;animation:modalIn 0.22s ease;
+  max-height:90vh;overflow-y:auto;
+}
+@keyframes modalIn{from{transform:scale(0.94);opacity:0}to{transform:scale(1);opacity:1}}
+.modal-close{
+  position:absolute;top:1rem;right:1rem;background:none;border:none;
+  color:var(--gray);font-size:1.2rem;cursor:pointer;
+  padding:0.3rem;border-radius:4px;line-height:1;transition:color 0.2s;
+}
+.modal-close:hover{color:var(--white);}
+.modal-icon{font-size:2.5rem;text-align:center;margin-bottom:0.75rem;}
+.modal-box h3{font-size:1.2rem;font-weight:800;text-align:center;margin-bottom:0.5rem;}
+.modal-box p{font-size:0.88rem;color:var(--gray);text-align:center;line-height:1.6;margin-bottom:1.25rem;}
+.reset-timer{
+  text-align:center;background:var(--navy2);border:1px solid var(--border);
+  border-radius:var(--radius-sm);padding:0.6rem;font-size:0.83rem;
+  color:var(--gray);margin-bottom:1.25rem;
+}
+.btn-modal-primary{
+  width:100%;padding:0.85rem;
+  background:linear-gradient(135deg,var(--blue),var(--violet));
+  border:none;border-radius:10px;color:white;font-size:0.92rem;
+  font-weight:700;cursor:pointer;margin-bottom:0.5rem;transition:opacity 0.2s;
+}
+.btn-modal-primary:hover{opacity:0.9;}
+.btn-modal-primary:disabled{opacity:0.5;cursor:not-allowed;}
+.btn-modal-secondary{
+  width:100%;padding:0.75rem;background:transparent;
+  border:1.5px solid var(--border);border-radius:10px;
+  color:var(--gray);font-size:0.85rem;font-weight:600;
+  cursor:pointer;transition:all 0.2s;
+}
+.btn-modal-secondary:hover{border-color:var(--blue);color:var(--blue);}
+
+/* Auth modal */
+.auth-tabs{display:flex;background:var(--navy2);border-radius:10px;padding:0.25rem;margin-bottom:1.5rem;}
+.auth-tab{flex:1;padding:0.5rem;text-align:center;border-radius:7px;
+  font-size:0.85rem;font-weight:600;cursor:pointer;color:var(--gray);
+  border:none;background:none;transition:all 0.2s;}
+.auth-tab.active{background:var(--blue);color:white;}
+.form-field{margin-bottom:0.9rem;}
+.form-label{display:block;font-size:0.78rem;font-weight:600;color:var(--gray);
+  margin-bottom:0.4rem;text-transform:uppercase;letter-spacing:0.06em;}
+.form-input{
+  width:100%;background:var(--navy2);border:1.5px solid var(--border);
+  border-radius:var(--radius-sm);padding:0.7rem 0.9rem;color:var(--white);
+  font-size:0.88rem;font-family:'Inter',system-ui,sans-serif;outline:none;transition:border-color 0.2s;
+}
+.form-input:focus{border-color:var(--blue);}
+.form-input::placeholder{color:var(--gray2);}
+#authError{display:none;padding:0.65rem 0.85rem;border-radius:var(--radius-sm);
+  font-size:0.82rem;margin-bottom:1rem;line-height:1.5;}
+.divider{display:flex;align-items:center;gap:0.75rem;margin:1rem 0;color:var(--gray2);font-size:0.78rem;}
+.divider::before,.divider::after{content:'';flex:1;height:1px;background:var(--border);}
+.btn-google{
+  width:100%;padding:0.75rem;background:var(--navy2);border:1.5px solid var(--border);
+  border-radius:var(--radius-sm);color:var(--white);font-size:0.88rem;font-weight:600;
+  cursor:pointer;display:flex;align-items:center;justify-content:center;gap:0.6rem;transition:all 0.2s;
+}
+.btn-google:hover{border-color:var(--blue);}
+.btn-google:disabled{opacity:0.5;cursor:not-allowed;}
+.auth-switch{text-align:center;font-size:0.82rem;color:var(--gray);margin-top:1rem;}
+.auth-switch-btn{background:none;border:none;color:var(--blue2);font-weight:600;cursor:pointer;font-size:0.82rem;}
+
+/* Payment modal */
+.payment-plan{
+  background:var(--navy2);border:2px solid var(--blue);
+  border-radius:var(--radius);padding:1.25rem;margin-bottom:1.25rem;text-align:center;
+}
+.payment-plan .price{font-size:2.5rem;font-weight:900;letter-spacing:-0.04em;margin:0.3rem 0;}
+.payment-plan .price span{font-size:1rem;font-weight:400;color:var(--gray);}
+.payment-features{list-style:none;margin-bottom:1.25rem;text-align:left;}
+.payment-features li{font-size:0.85rem;color:var(--gray);padding:0.3rem 0;
+  display:flex;align-items:center;gap:0.5rem;border-bottom:1px solid var(--border);}
+.payment-features li:last-child{border:none;}
+.payment-features li::before{content:'✓';color:var(--blue);font-weight:700;flex-shrink:0;}
+#payNowBtn{
+  width:100%;padding:0.95rem;
+  background:linear-gradient(135deg,var(--blue),var(--violet));
+  border:none;border-radius:10px;color:white;font-size:0.95rem;
+  font-weight:700;cursor:pointer;margin-bottom:0.5rem;transition:opacity 0.2s;
+}
+#payNowBtn:disabled{opacity:0.5;cursor:not-allowed;}
+.payment-note{text-align:center;font-size:0.75rem;color:var(--gray);}
+
+/* ── MOBILE BOTTOM NAV ───────────────────────────────────── */
+.mobile-bottom-nav{
+  display:none;position:fixed;bottom:0;left:0;right:0;
+  background:var(--navy3);border-top:1px solid var(--border);
+  padding:0.5rem 0 calc(0.5rem + env(safe-area-inset-bottom));
+  z-index:90;
+}
+.mobile-bottom-nav .mnav-items{display:flex;justify-content:space-around;}
+.mnav-item{
+  display:flex;flex-direction:column;align-items:center;gap:0.2rem;
+  padding:0.4rem 1rem;border:none;background:none;color:var(--gray);
+  font-size:0.62rem;font-weight:600;cursor:pointer;transition:color 0.2s;
+  text-transform:uppercase;letter-spacing:0.05em;
+}
+.mnav-item.active{color:var(--blue);}
+.mnav-item .mnav-icon{font-size:1.3rem;line-height:1;}
+
+/* ── RESPONSIVE ──────────────────────────────────────────── */
+@media(max-width:768px){
+  .app-nav{padding:0.75rem 1rem;}
+  .nav-tabs{display:none;}
+  .mobile-bottom-nav{display:block;}
+  .app-main{padding-bottom:60px;}
+  .tool-page,.dashboard{padding:1.25rem;}
+  .ats-inputs{grid-template-columns:1fr;}
+  .usage-grid{grid-template-columns:1fr 1fr;}
+  .quick-actions{grid-template-columns:1fr;}
+  .sub-scores-grid{grid-template-columns:1fr;}
+  .keywords-grid{grid-template-columns:1fr;}
+  .results-header{flex-direction:column;}
+  .results-actions{width:100%;}
+  .btn-action{flex:1;text-align:center;}
+  .modal-box{padding:1.5rem;border-radius:16px;}
+}
+@media(max-width:480px){
+  .usage-grid{grid-template-columns:1fr;}
+  #atsScoreNum{font-size:2.2rem;}
+  .score-ring-wrap{width:120px;height:120px;}
+  .score-ring-wrap svg{width:120px;height:120px;}
+}
+@media(max-width:320px){
+  .tool-page,.dashboard{padding:1rem;}
+  .btn-score{font-size:0.9rem;}
+}
+</style>
+</head>
+<body>
+
+<!-- Skip link for keyboard/screen reader users -->
+<a href="#main-content" class="skip-link">Skip to main content</a>
+
+<!-- NAV -->
+<nav class="app-nav" role="navigation" aria-label="Main navigation">
+  <a href="/" class="nav-logo" aria-label="JobReady AI home">⚡ JobReady<span>AI</span></a>
+
+  <div class="nav-tabs" role="tablist" aria-label="App sections">
+    <button class="nav-tab active" role="tab" aria-selected="true"
+      onclick="showTab('dashboard')" aria-controls="tab-dashboard">
+      Dashboard
+    </button>
+    <button class="nav-tab" role="tab" aria-selected="false"
+      onclick="showTab('scorer')" aria-controls="tab-scorer">
+      ATS Scorer
+    </button>
+    <button class="nav-tab" role="tab" aria-selected="false"
+      onclick="showTab('builder')" aria-controls="tab-builder">
+      Resume Builder
+    </button>
+  </div>
+
+  <div class="nav-right">
+    <!-- Logged out -->
+    <div class="nav-auth-btns" id="navAuthBtns" aria-label="Authentication">
+      <button class="btn-sm outline" onclick="openAuthModal('login')" aria-label="Log in to your account">Log In</button>
+      <button class="btn-sm primary" onclick="openAuthModal('signup')" aria-label="Create a free account">Sign Up Free</button>
+    </div>
+    <!-- Logged in -->
+    <div class="nav-user" id="navUser" aria-label="User account">
+      <button class="btn-sm pro" onclick="openPaymentModal()" id="upgradeNavBtn"
+        aria-label="Upgrade to Pro plan">⭐ Upgrade</button>
+      <span class="plan-badge free" id="navPlanBadge" aria-label="Current plan">FREE</span>
+      <button id="navAvatar" class="nav-avatar" onclick="toggleUserDropdown()"
+        aria-haspopup="true" aria-expanded="false" aria-controls="userDropdown"
+        aria-label="Open account menu">?</button>
+      <div class="user-dropdown" id="userDropdown" role="menu" aria-label="Account menu">
+        <button class="dropdown-item" role="menuitem" onclick="showTab('dashboard');toggleUserDropdown()">📊 Dashboard</button>
+        <button class="dropdown-item" role="menuitem" onclick="showTab('scorer');toggleUserDropdown()">⚡ ATS Scorer</button>
+        <button class="dropdown-item" role="menuitem" onclick="showTab('builder');toggleUserDropdown()">📄 Resume Builder</button>
+        <div class="dropdown-divider" role="separator"></div>
+        <button class="dropdown-item danger" role="menuitem" onclick="handleSignOut()">Sign Out</button>
+      </div>
+    </div>
+  </div>
+</nav>
+
+<!-- MOBILE BOTTOM NAV -->
+<nav class="mobile-bottom-nav" role="navigation" aria-label="Mobile navigation">
+  <div class="mnav-items">
+    <button class="mnav-item active" id="mnav-dashboard" onclick="showTab('dashboard')" aria-label="Dashboard">
+      <span class="mnav-icon" aria-hidden="true">📊</span>Home
+    </button>
+    <button class="mnav-item" id="mnav-scorer" onclick="showTab('scorer')" aria-label="ATS Scorer">
+      <span class="mnav-icon" aria-hidden="true">⚡</span>Scorer
+    </button>
+    <button class="mnav-item" id="mnav-builder" onclick="showTab('builder')" aria-label="Resume Builder">
+      <span class="mnav-icon" aria-hidden="true">📄</span>Builder
+    </button>
+  </div>
+</nav>
+
+<!-- MAIN APP -->
+<main class="app-main" id="main-content">
+
+  <!-- ── DASHBOARD ── -->
+  <div class="tab-content active" id="tab-dashboard" role="tabpanel" aria-labelledby="tab-dashboard-btn">
+    <div class="dashboard">
+      <div class="dash-header">
+        <h1 id="dashWelcome">Welcome to JobReady AI 👋</h1>
+        <div class="dash-sub">Your AI-powered job search toolkit</div>
+        <div id="dashPlan" class="dash-plan-badge free" aria-label="Current plan: Free">FREE</div>
+      </div>
+
+      <!-- Onboarding (shown to new users) -->
+      <div id="dashOnboarding"></div>
+
+      <!-- Usage counters -->
+      <div class="usage-grid" aria-label="Daily usage">
+        <div class="usage-card">
+          <div class="usage-card-title" id="ats-counter-label">⚡ ATS Scans</div>
+          <div id="atsCounter" aria-labelledby="ats-counter-label">
+            <div class="counter-skeleton">
+              <div class="skel skel-num"></div>
+              <div class="skel skel-label"></div>
+              <div class="skel skel-bar"></div>
+            </div>
+          </div>
+        </div>
+        <div class="usage-card">
+          <div class="usage-card-title" id="resume-counter-label">📄 Resume Builds</div>
+          <div id="resumeCounter" aria-labelledby="resume-counter-label">
+            <div class="counter-skeleton">
+              <div class="skel skel-num"></div>
+              <div class="skel skel-label"></div>
+              <div class="skel skel-bar"></div>
+            </div>
+          </div>
+        </div>
+        <div class="usage-card">
+          <div class="usage-card-title">🕐 Reset</div>
+          <div id="dashResetTime" style="font-size:1rem;font-weight:700;color:var(--gray);margin-top:0.3rem;"
+            aria-live="polite">–</div>
+          <div style="font-size:0.72rem;color:var(--gray2);margin-top:0.2rem;">midnight IST</div>
+        </div>
+      </div>
+
+      <!-- Quick actions -->
+      <div class="quick-actions" aria-label="Quick actions">
+        <button class="quick-btn" onclick="showTab('scorer')" aria-label="Go to ATS Resume Scorer">
+          <div class="quick-icon blue" aria-hidden="true">⚡</div>
+          <div>
+            <div class="quick-title">ATS Resume Scorer</div>
+            <div class="quick-sub">Check if your resume beats ATS bots</div>
+          </div>
+        </button>
+        <button class="quick-btn" onclick="showTab('builder')" aria-label="Go to AI Resume Builder">
+          <div class="quick-icon violet" aria-hidden="true">📄</div>
+          <div>
+            <div class="quick-title">AI Resume Builder</div>
+            <div class="quick-sub">Build a world-class resume in minutes</div>
+          </div>
+        </button>
+      </div>
+
+      <!-- Upgrade banner -->
+      <div id="upgradeBanner" style="display:none;" role="complementary" aria-label="Upgrade to Pro">
+        <div class="upgrade-text">
+          <h4>Go Unlimited with Pro</h4>
+          <p>Unlimited ATS scans + resume builds — just ₹99/month</p>
+        </div>
+        <button class="btn-upgrade" onclick="openPaymentModal()" aria-label="Upgrade to Pro for ₹99 per month">
+          Upgrade — ₹99/mo →
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ── ATS SCORER ── -->
+  <div class="tab-content" id="tab-scorer" role="tabpanel" aria-labelledby="tab-scorer-btn">
+    <div class="tool-page">
+      <div class="tool-header">
+        <h2 class="tool-title">⚡ ATS Resume Scorer</h2>
+        <div class="tool-sub">See exactly how your resume performs against any job description</div>
+        <div class="usage-indicator" id="atsUsageIndicator" aria-live="polite">
+          <div class="usage-dot green" aria-hidden="true"></div>
+          <span id="atsUsageText">Loading...</span>
+        </div>
+      </div>
+
+      <!-- Input state -->
+      <div id="atsIdle">
+        <div class="ats-inputs">
+          <!-- Resume -->
+          <div class="input-card">
+            <div class="input-label" id="resume-input-label">📄 Your Resume</div>
+            <div class="drop-zone" id="atsDropZone"
+              onclick="document.getElementById('resumePdfInput').click()"
+              onkeydown="if(event.key==='Enter'||event.key===' ')this.click()"
+              role="button" tabindex="0"
+              aria-label="Upload resume PDF by clicking or dropping a file here">
+              <div style="font-size:1.5rem" aria-hidden="true">⬆️</div>
+              <div style="font-size:0.85rem;font-weight:600;margin-top:0.3rem;">Upload PDF</div>
+              <p>or drop file here</p>
+              <input type="file" id="resumePdfInput" accept=".pdf" style="display:none"
+                aria-label="Choose resume PDF file">
+            </div>
+            <div style="text-align:center;font-size:0.75rem;color:var(--gray2);margin-bottom:0.5rem;">— or paste below —</div>
+            <label for="resumeTextInput" class="form-label" style="margin-bottom:0.4rem;">Resume Text</label>
+            <textarea class="textarea-input" id="resumeTextInput"
+              placeholder="Paste your resume text here...&#10;&#10;Include: summary, experience, skills, education, contact"
+              style="min-height:200px;"
+              aria-label="Resume text"
+              maxlength="15000"
+              oninput="updateCharCount('resumeTextInput','resumeCharCount',15000)"></textarea>
+            <div class="char-count" id="resumeCharCount">0 / 15,000</div>
+          </div>
+
+          <!-- Job Description -->
+          <div class="input-card">
+            <label for="jdTextInput" class="input-label">💼 Job Description</label>
+            <textarea class="textarea-input" id="jdTextInput"
+              placeholder="Paste the job description here...&#10;&#10;Include: requirements, responsibilities, skills needed"
+              style="min-height:310px;"
+              aria-label="Job description"
+              maxlength="10000"
+              oninput="updateCharCount('jdTextInput','jdCharCount',10000)"></textarea>
+            <div class="char-count" id="jdCharCount">0 / 10,000</div>
+          </div>
+        </div>
+
+        <button class="btn-score" id="atsScoreBtn" onclick="runATSScore()"
+          aria-label="Score my resume against the job description">
+          ⚡ Score My Resume
+        </button>
+      </div>
+
+      <!-- Loading state -->
+      <div id="atsLoading" role="status" aria-live="polite" aria-label="Analyzing your resume">
+        <div class="loading-ring" aria-hidden="true"></div>
+        <div class="loading-msg">Analyzing your resume...</div>
+        <div class="loading-sub" id="jrLoadStep">Checking ATS compatibility and keywords</div>
+        <div class="loading-progress" aria-hidden="true">
+          <div class="loading-progress-bar"></div>
+        </div>
+      </div>
+
+      <!-- Error state -->
+      <div id="atsError" class="ats-error" role="alert">
+        <div class="ats-error-icon" aria-hidden="true">⚠️</div>
+        <h3>Analysis Failed</h3>
+        <p id="atsErrorMsg">Something went wrong. Please try again.</p>
+        <button class="btn-action primary" onclick="retryATSScore()">Try Again</button>
+      </div>
+
+      <!-- Results state -->
+      <div id="atsResults">
+        <div class="results-header">
+          <div>
+            <div style="font-size:1.1rem;font-weight:800;">Your ATS Report</div>
+            <div style="font-size:0.82rem;color:var(--gray);margin-top:0.2rem;" id="atsTimestamp"></div>
+          </div>
+          <div class="results-actions">
+            <button class="btn-action" onclick="copyAllSuggestions()" aria-label="Copy all suggestions to clipboard">
+              📋 Copy Suggestions
+            </button>
+            <button class="btn-action" onclick="downloadATSReport()" aria-label="Download PDF report">
+              ⬇ Download Report
+            </button>
+            <button class="btn-action primary" onclick="resetATSScorer()" aria-label="Score another resume">
+              Score Another
+            </button>
+          </div>
+        </div>
+
+        <!-- Score ring -->
+        <div class="score-display" aria-label="ATS Score">
+          <div class="score-ring-wrap">
+            <svg width="140" height="140" viewBox="0 0 140 140" aria-hidden="true">
+              <circle cx="70" cy="70" r="55" fill="none" stroke="#1E293B" stroke-width="10"/>
+              <circle id="atsScoreRing" cx="70" cy="70" r="55" fill="none"
+                stroke="#3B82F6" stroke-width="10"
+                stroke-dasharray="345.4" stroke-dashoffset="345.4"
+                stroke-linecap="round"
+                style="transition:stroke-dashoffset 1.2s ease,stroke 0.5s"/>
+            </svg>
+            <div class="score-center">
+              <div id="atsScoreNum" aria-label="Score">–</div>
+              <div id="atsScoreLabel">–</div>
+            </div>
+          </div>
+          <p id="atsSummary"></p>
+        </div>
+
+        <!-- Sub scores -->
+        <div class="sub-scores-grid" aria-label="Score breakdown">
+          <div class="sub-score-card">
+            <div class="label">Keyword Match</div>
+            <div id="kwScore"></div>
+          </div>
+          <div class="sub-score-card">
+            <div class="label">Section Score</div>
+            <div id="secScore"></div>
+          </div>
+          <div class="sub-score-card">
+            <div class="label">Readability</div>
+            <div id="readScore"></div>
+          </div>
+        </div>
+
+        <!-- Section checklist -->
+        <div class="section-title-sm">
+          <span>✅ Resume Sections</span>
+        </div>
+        <div class="section-checks" id="atsSectionCheck" aria-label="Resume sections present"></div>
+
+        <!-- Keywords -->
+        <div class="keywords-grid">
+          <div class="kw-card">
+            <div class="kw-card-title found-title">✓ Matched Keywords</div>
+            <div id="matchedKeywords" aria-label="Matched keywords"></div>
+          </div>
+          <div class="kw-card">
+            <div class="kw-card-title missing-title">✗ Missing — Add These</div>
+            <div id="missingKeywords" aria-label="Missing keywords to add"></div>
+          </div>
+        </div>
+
+        <!-- Suggestions -->
+        <div class="section-title-sm">
+          <span>💡 Improvement Suggestions</span>
+          <button class="btn-copy-sug" onclick="copyAllSuggestions()" aria-label="Copy all suggestions">
+            📋 Copy All
+          </button>
+        </div>
+        <div class="suggestions-list" id="atsSuggestions" aria-label="Improvement suggestions"></div>
+
+        <!-- Quick fixes -->
+        <div class="section-title-sm" style="margin-top:1.5rem;">
+          <span>✏️ Quick Fixes</span>
+        </div>
+        <div class="quickfixes-list" id="atsQuickFixes" aria-label="Quick text fixes"></div>
+
+        <div style="margin-top:1.5rem;text-align:center;">
+          <button class="btn-action primary" onclick="resetATSScorer()" style="min-width:200px;">
+            ⚡ Score Another Resume
+          </button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ── RESUME BUILDER ── -->
+  <div class="tab-content" id="tab-builder" role="tabpanel" aria-labelledby="tab-builder-btn">
+    <div id="builderContent">
+      <div style="display:flex;flex-direction:column;align-items:center;justify-content:center;
+        min-height:300px;padding:2rem;text-align:center;color:var(--gray);">
+        <div class="loading-ring" aria-hidden="true"></div>
+        <p style="margin-top:1rem;font-size:0.9rem;">Loading resume builder...</p>
+      </div>
+    </div>
+  </div>
+
+</main>
+
+<!-- ── AUTH MODAL ── -->
+<div class="modal-overlay" id="authModal" role="dialog" aria-modal="true"
+  aria-labelledby="authModalTitle" aria-hidden="true">
+  <div class="modal-box" style="max-width:400px;">
+    <button class="modal-close" onclick="closeAuthModal()" aria-label="Close login dialog">✕</button>
+    <div style="text-align:center;margin-bottom:1.25rem;">
+      <div style="font-size:1.5rem;margin-bottom:0.25rem;" aria-hidden="true">⚡</div>
+      <div id="authModalTitle" style="font-size:1.1rem;font-weight:800;">JobReady AI</div>
+    </div>
+
+    <div class="auth-tabs" role="tablist" aria-label="Login or Sign Up">
+      <button class="auth-tab active" id="tabLogin" role="tab" aria-selected="true"
+        onclick="switchAuthTab('login')">Log In</button>
+      <button class="auth-tab" id="tabSignup" role="tab" aria-selected="false"
+        onclick="switchAuthTab('signup')">Sign Up</button>
+    </div>
+
+    <div id="authError" role="alert" aria-live="polite"></div>
+
+    <div id="authNameWrap" class="form-field" style="display:none;">
+      <label class="form-label" for="authName">Full Name</label>
+      <input type="text" id="authName" class="form-input"
+        placeholder="Rahul Sharma" autocomplete="name">
+    </div>
+    <div class="form-field">
+      <label class="form-label" for="authEmail">Email Address</label>
+      <input type="email" id="authEmail" class="form-input"
+        placeholder="you@example.com" autocomplete="email">
+    </div>
+    <div class="form-field">
+      <label class="form-label" for="authPass">Password</label>
+      <input type="password" id="authPass" class="form-input"
+        placeholder="Min. 6 characters" autocomplete="current-password">
+    </div>
+    <div id="authConfWrap" class="form-field" style="display:none;">
+      <label class="form-label" for="authConf">Confirm Password</label>
+      <input type="password" id="authConf" class="form-input"
+        placeholder="Repeat password" autocomplete="new-password">
+    </div>
+
+    <button class="btn-modal-primary" id="authSubmitBtn" onclick="handleAuthSubmit()">
+      Log In
+    </button>
+
+    <div class="divider" aria-hidden="true">or</div>
+
+    <button class="btn-google" id="googleBtn" onclick="handleGoogleAuth()"
+      aria-label="Continue with Google account">
+      <svg width="18" height="18" viewBox="0 0 18 18" aria-hidden="true">
+        <path fill="#4285F4" d="M17.64 9.2c0-.637-.057-1.251-.164-1.84H9v3.481h4.844c-.209 1.125-.843 2.078-1.796 2.717v2.258h2.908c1.702-1.567 2.684-3.875 2.684-6.615z"/>
+        <path fill="#34A853" d="M9 18c2.43 0 4.467-.806 5.956-2.18l-2.908-2.259c-.806.54-1.837.86-3.048.86-2.344 0-4.328-1.584-5.036-3.711H.957v2.332A8.997 8.997 0 0 0 9 18z"/>
+        <path fill="#FBBC05" d="M3.964 10.71A5.41 5.41 0 0 1 3.682 9c0-.593.102-1.17.282-1.71V4.958H.957A8.996 8.996 0 0 0 0 9c0 1.452.348 2.827.957 4.042l3.007-2.332z"/>
+        <path fill="#EA4335" d="M9 3.58c1.321 0 2.508.454 3.44 1.345l2.582-2.58C13.463.891 11.426 0 9 0A8.997 8.997 0 0 0 .957 4.958L3.964 6.29C4.672 4.163 6.656 3.58 9 3.58z"/>
+      </svg>
+      Continue with Google
+    </button>
+
+    <div class="auth-switch" id="authSwitchText">
+      Don't have an account?
+      <button class="auth-switch-btn" onclick="switchAuthTab('signup')">Sign Up</button>
+    </div>
+  </div>
+</div>
+
+<!-- ── PAYMENT MODAL ── -->
+<div class="modal-overlay" id="paymentModal" role="dialog" aria-modal="true"
+  aria-labelledby="paymentModalTitle" aria-hidden="true">
+  <div class="modal-box" style="max-width:380px;">
+    <button class="modal-close" onclick="closePaymentModal()" aria-label="Close payment dialog">✕</button>
+    <div class="modal-icon" aria-hidden="true">⭐</div>
+    <h3 id="paymentModalTitle">Upgrade to Pro</h3>
+    <div class="payment-plan">
+      <div style="font-size:0.75rem;color:var(--gray);font-weight:600;text-transform:uppercase;letter-spacing:0.08em;">Monthly Plan</div>
+      <div class="price">₹99<span>/month</span></div>
+      <div style="font-size:0.75rem;color:var(--gray);">Cancel anytime · 7-day refund</div>
+    </div>
+    <ul class="payment-features" aria-label="Pro plan features">
+      <li>Unlimited ATS resume scans daily</li>
+      <li>Unlimited resume builds daily</li>
+      <li>Priority AI response speed</li>
+      <li>All 3 resume templates</li>
+      <li>PDF report downloads</li>
+    </ul>
+    <button id="payNowBtn" onclick="initiatePayment()" aria-label="Pay ₹99 and upgrade to Pro">
+      Pay ₹99 →
+    </button>
+    <div class="payment-note">🔒 Secured by Razorpay</div>
+  </div>
+</div>
+
+<!-- ── SCRIPTS ── -->
+<script src="/assets/js/lib/supabase.js"></script>
+<script src="/assets/js/auth.js"></script>
+<script src="/assets/js/usage.js"></script>
+<script src="/assets/js/dashboard.js"></script>
+<script src="/assets/js/ats-scorer.js"></script>
+<script src="/assets/js/resume-builder.js"></script>
+
+<script>
+'use strict';
+
+// ── Character counter helper ────────────────────────────────
+function updateCharCount(inputId, countId, max) {
+  const len = document.getElementById(inputId)?.value.length || 0;
+  const el  = document.getElementById(countId);
+  if (!el) return;
+  el.textContent = `${len.toLocaleString()} / ${max.toLocaleString()}`;
+  el.className = 'char-count' + (len > max * 0.9 ? ' warn' : '') + (len >= max ? ' over' : '');
+}
+
+// ── Tab Navigation ──────────────────────────────────────────
+let _activeTab = 'dashboard';
+
+function showTab(tab) {
+  if (_activeTab === tab) return;
+
+  // Deactivate previous tab
+  if (_activeTab === 'dashboard' && typeof onDashboardDeactivated === 'function') {
+    onDashboardDeactivated();
+  }
+
+  // Hide all panels
+  document.querySelectorAll('.tab-content').forEach(t => {
+    t.classList.remove('active');
+    t.setAttribute('aria-hidden', 'true');
+  });
+
+  // Deactivate desktop tabs
+  document.querySelectorAll('.nav-tab').forEach(t => {
+    t.classList.remove('active');
+    t.setAttribute('aria-selected', 'false');
+  });
+
+  // Deactivate mobile tabs
+  document.querySelectorAll('.mnav-item').forEach(t => t.classList.remove('active'));
+
+  _activeTab = tab;
+
+  // Activate new panel
+  const panel = document.getElementById('tab-' + tab);
+  if (panel) {
+    panel.classList.add('active');
+    panel.setAttribute('aria-hidden', 'false');
+  }
+
+  // Activate desktop tab button
+  document.querySelectorAll('.nav-tab').forEach(t => {
+    const matches = (tab === 'scorer' && t.textContent.includes('ATS')) ||
+                    (tab === 'builder' && t.textContent.includes('Resume')) ||
+                    (tab === 'dashboard' && t.textContent.includes('Dashboard'));
+    if (matches) {
+      t.classList.add('active');
+      t.setAttribute('aria-selected', 'true');
+    }
+  });
+
+  // Activate mobile tab button
+  const mnavBtn = document.getElementById('mnav-' + tab);
+  if (mnavBtn) mnavBtn.classList.add('active');
+
+  // Tab-specific actions
+  if (tab === 'dashboard') {
+    if (typeof onDashboardActivated === 'function') onDashboardActivated();
+  }
+  if (tab === 'scorer') {
+    if (typeof updateATSUsageIndicator === 'function') updateATSUsageIndicator();
+  }
+
+  window.scrollTo(0, 0);
+}
+
+// ── ATS usage indicator (in scorer tab header) ──────────────
+async function updateATSUsageIndicator() {
+  const el  = document.getElementById('atsUsageText');
+  const dot = document.querySelector('#atsUsageIndicator .usage-dot');
+  if (!el || !dot) return;
+
+  try {
+    const result = await JR.Usage.canUse(
+      window._jrUser?.id || null, 'ats_scorer', window._jrIsPro
+    );
+    const remaining = result.remaining;
+
+    if (window._jrIsPro) {
+      el.textContent   = 'Unlimited scans (Pro)';
+      dot.className    = 'usage-dot green';
+    } else if (!window._jrUser) {
+      el.textContent   = `${remaining} guest scan${remaining !== 1 ? 's' : ''} left`;
+      dot.className    = 'usage-dot ' + (remaining === 0 ? 'red' : 'green');
+    } else {
+      const limit = JR.Usage.LIMITS.free.ats_scorer;
+      el.textContent = `${remaining} of ${limit} scans left today`;
+      dot.className  = 'usage-dot ' + (remaining === 0 ? 'red' : remaining === 1 ? 'yellow' : 'green');
+    }
+  } catch {
+    el.textContent = 'Usage unavailable';
+    dot.className  = 'usage-dot yellow';
+  }
+}
+
+// ── Called after user signs in ──────────────────────────────
+function onUserSignedIn() {
+  if (_activeTab === 'dashboard') onDashboardActivated();
+  updateATSUsageIndicator();
+  // Hide upgrade nav button if now pro
+  const upgradeBtn = document.getElementById('upgradeNavBtn');
+  if (upgradeBtn) upgradeBtn.style.display = window._jrIsPro ? 'none' : '';
+}
+
+// ── URL hash navigation ─────────────────────────────────────
+function _handleHashNav() {
+  const hash = window.location.hash.replace('#', '');
+  if (['scorer', 'builder', 'dashboard'].includes(hash)) showTab(hash);
+}
+
+// ── Init ────────────────────────────────────────────────────
+document.addEventListener('DOMContentLoaded', async () => {
+  await initAuth();
+  initATSScorer();
+  onDashboardActivated(); // dashboard is default tab
+  _handleHashNav();
+});
+
+window.addEventListener('hashchange', _handleHashNav);
+</script>
+</body>
+</html>

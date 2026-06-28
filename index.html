@@ -1,0 +1,702 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>JobReady AI — Score Your Resume & Get Hired Faster</title>
+<meta name="description" content="Free AI-powered resume scorer and resume builder for job seekers in India. Get your ATS score, find missing keywords, and build world-class resumes. 3 free uses daily.">
+<meta name="keywords" content="ATS resume scorer India, free resume builder AI, job ready AI, resume score checker, interview preparation India">
+<meta property="og:title" content="JobReady AI — Land Your Dream Job with AI">
+<meta property="og:description" content="ATS Resume Scorer + AI Resume Builder. Free to use. Built for India's job seekers.">
+<meta property="og:type" content="website">
+<meta property="og:url" content="https://jobreadyai.com">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>⚡</text></svg>">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800;900&display=swap" rel="stylesheet">
+<style>
+*{margin:0;padding:0;box-sizing:border-box;}
+:root{
+  --navy:#0F172A;--navy2:#1E293B;--blue:#3B82F6;--blue2:#60A5FA;
+  --violet:#7C3AED;--violet2:#A78BFA;--white:#F8FAFC;--gray:#94A3B8;
+  --border:#1E293B;--card:#111827;
+}
+html{scroll-behavior:smooth;}
+body{font-family:'Inter',sans-serif;background:var(--navy);color:var(--white);overflow-x:hidden;}
+
+/* ── ANNOUNCEMENT BAR ── */
+#announcementBar{background:linear-gradient(90deg,var(--blue),var(--violet));padding:0.6rem 1rem;text-align:center;font-size:0.8rem;font-weight:600;cursor:pointer;position:relative;letter-spacing:0.01em;}
+#announcementBar:hover{opacity:0.9;}
+#announcementBar .close-bar{position:absolute;right:1rem;top:50%;transform:translateY(-50%);background:none;border:none;color:white;font-size:1rem;cursor:pointer;opacity:0.7;}
+#announcementBar .close-bar:hover{opacity:1;}
+
+/* ── NAVBAR ── */
+nav{display:flex;justify-content:space-between;align-items:center;padding:1rem 3rem;position:sticky;top:0;z-index:100;transition:all 0.3s;border-bottom:1px solid transparent;}
+nav.scrolled{background:rgba(15,23,42,0.95);backdrop-filter:blur(20px);border-bottom-color:var(--border);}
+.nav-logo{display:flex;align-items:center;gap:0.5rem;font-size:1.25rem;font-weight:800;letter-spacing:-0.02em;text-decoration:none;color:var(--white);}
+.nav-logo span{color:var(--blue);}
+.nav-links{display:flex;align-items:center;gap:2rem;}
+.nav-links a{color:var(--gray);text-decoration:none;font-size:0.88rem;font-weight:500;transition:color 0.2s;}
+.nav-links a:hover{color:var(--white);}
+.nav-cta{display:flex;gap:0.75rem;align-items:center;}
+.btn-outline{padding:0.5rem 1.1rem;border:1.5px solid var(--border);border-radius:8px;color:var(--white);font-size:0.85rem;font-weight:600;cursor:pointer;background:transparent;transition:all 0.2s;text-decoration:none;}
+.btn-outline:hover{border-color:var(--blue);color:var(--blue);}
+.btn-primary{padding:0.5rem 1.2rem;border:none;border-radius:8px;background:var(--blue);color:white;font-size:0.85rem;font-weight:700;cursor:pointer;transition:all 0.2s;text-decoration:none;}
+.btn-primary:hover{background:#2563EB;transform:translateY(-1px);}
+.hamburger{display:none;flex-direction:column;gap:5px;cursor:pointer;padding:0.3rem;}
+.hamburger span{width:22px;height:2px;background:var(--white);border-radius:2px;transition:all 0.3s;}
+.mobile-menu{display:none;position:fixed;inset:0;background:var(--navy);z-index:200;padding:2rem;flex-direction:column;gap:2rem;}
+.mobile-menu.open{display:flex;}
+.mobile-menu a{color:var(--white);text-decoration:none;font-size:1.2rem;font-weight:600;padding:0.75rem 0;border-bottom:1px solid var(--border);}
+
+/* ── HERO ── */
+.hero{min-height:90vh;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;padding:5rem 2rem 4rem;position:relative;overflow:hidden;}
+.hero-bg{position:absolute;inset:0;pointer-events:none;}
+.hero-bg::before{content:'';position:absolute;width:600px;height:600px;background:radial-gradient(circle,rgba(59,130,246,0.15) 0%,transparent 70%);top:-100px;left:50%;transform:translateX(-50%);}
+.hero-bg::after{content:'';position:absolute;width:400px;height:400px;background:radial-gradient(circle,rgba(124,58,237,0.1) 0%,transparent 70%);bottom:0;right:10%;}
+.hero-badge{display:inline-flex;align-items:center;gap:0.5rem;background:rgba(59,130,246,0.1);border:1px solid rgba(59,130,246,0.3);color:var(--blue2);font-size:0.78rem;font-weight:600;padding:0.4rem 1rem;border-radius:50px;margin-bottom:1.5rem;letter-spacing:0.05em;}
+.hero h1{font-size:clamp(2.4rem,5.5vw,4.5rem);font-weight:900;line-height:1.05;letter-spacing:-0.04em;max-width:900px;margin-bottom:1.5rem;}
+.hero h1 .highlight{background:linear-gradient(135deg,var(--blue),var(--violet));-webkit-background-clip:text;-webkit-text-fill-color:transparent;background-clip:text;}
+.hero-sub{font-size:1.05rem;color:var(--gray);max-width:580px;margin:0 auto 2.5rem;line-height:1.7;font-weight:400;}
+.hero-actions{display:flex;gap:1rem;justify-content:center;flex-wrap:wrap;margin-bottom:2rem;}
+.btn-hero-primary{padding:0.9rem 2rem;background:var(--blue);border:none;border-radius:10px;color:white;font-size:1rem;font-weight:700;cursor:pointer;transition:all 0.2s;text-decoration:none;display:inline-flex;align-items:center;gap:0.5rem;}
+.btn-hero-primary:hover{background:#2563EB;transform:translateY(-2px);box-shadow:0 8px 30px rgba(59,130,246,0.4);}
+.btn-hero-secondary{padding:0.9rem 2rem;background:transparent;border:1.5px solid var(--border);border-radius:10px;color:var(--white);font-size:1rem;font-weight:600;cursor:pointer;transition:all 0.2s;text-decoration:none;}
+.btn-hero-secondary:hover{border-color:var(--violet);color:var(--violet2);}
+.hero-trust{font-size:0.8rem;color:var(--gray);display:flex;gap:1.5rem;justify-content:center;flex-wrap:wrap;}
+.hero-trust span{display:flex;align-items:center;gap:0.4rem;}
+.hero-trust span::before{content:'✓';color:var(--blue);font-weight:700;}
+
+/* Hero mockup cards */
+.hero-visual{display:flex;gap:1.5rem;justify-content:center;margin:3rem auto 0;max-width:800px;flex-wrap:wrap;}
+.mockup-card{background:var(--card);border:1px solid var(--border);border-radius:16px;padding:1.5rem;width:280px;text-align:left;animation:floatY 4s ease-in-out infinite;}
+.mockup-card:nth-child(2){animation-delay:-2s;}
+.mockup-card .mc-label{font-size:0.68rem;color:var(--gray);font-weight:600;letter-spacing:0.08em;text-transform:uppercase;margin-bottom:0.75rem;}
+.score-ring{width:80px;height:80px;margin:0 auto 0.75rem;position:relative;}
+.score-ring svg{transform:rotate(-90deg);}
+.score-ring .score-text{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;font-size:1.3rem;font-weight:800;color:var(--white);}
+.mock-keyword{display:inline-block;padding:0.2rem 0.6rem;border-radius:4px;font-size:0.7rem;font-weight:600;margin:0.2rem 0.1rem;}
+.mock-keyword.found{background:rgba(59,130,246,0.2);color:var(--blue2);}
+.mock-keyword.missing{background:rgba(239,68,68,0.15);color:#FCA5A5;}
+.mock-chat-bubble{background:var(--navy2);border-radius:8px;padding:0.6rem 0.8rem;font-size:0.75rem;color:var(--gray);margin-bottom:0.5rem;line-height:1.4;}
+.mock-chat-bubble.ai{border-left:2px solid var(--blue);}
+@keyframes floatY{0%,100%{transform:translateY(0);}50%{transform:translateY(-10px);}}
+
+/* ── SOCIAL PROOF ── */
+.social-proof{background:var(--navy2);border-top:1px solid var(--border);border-bottom:1px solid var(--border);padding:1.5rem 2rem;text-align:center;}
+.social-proof-inner{max-width:900px;margin:0 auto;display:flex;align-items:center;justify-content:center;gap:3rem;flex-wrap:wrap;}
+.sp-item{font-size:0.85rem;color:var(--gray);font-weight:500;}
+.sp-item strong{color:var(--white);}
+.sp-stars{color:#FBBF24;font-size:1rem;letter-spacing:0.1em;}
+
+/* ── PROBLEM SECTION ── */
+.section{padding:5rem 2rem;max-width:1100px;margin:0 auto;}
+.section-tag{display:inline-block;background:rgba(59,130,246,0.1);border:1px solid rgba(59,130,246,0.2);color:var(--blue2);font-size:0.72rem;font-weight:700;padding:0.3rem 0.8rem;border-radius:50px;margin-bottom:1rem;letter-spacing:0.1em;text-transform:uppercase;}
+.section-title{font-size:clamp(1.8rem,3.5vw,2.8rem);font-weight:800;letter-spacing:-0.03em;margin-bottom:1rem;line-height:1.1;}
+.section-sub{font-size:1rem;color:var(--gray);max-width:560px;line-height:1.7;}
+.problem-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:1.5rem;margin-top:3rem;}
+.problem-card{background:var(--card);border:1px solid var(--border);border-radius:16px;padding:1.75rem;transition:all 0.3s;}
+.problem-card:hover{border-color:rgba(59,130,246,0.3);transform:translateY(-4px);}
+.problem-icon{font-size:2rem;margin-bottom:1rem;}
+.problem-card h3{font-size:1rem;font-weight:700;margin-bottom:0.5rem;}
+.problem-card p{font-size:0.85rem;color:var(--gray);line-height:1.6;}
+.problem-stat{font-size:1.5rem;font-weight:800;color:var(--blue);margin-bottom:0.3rem;}
+
+/* ── FEATURES ── */
+.features-wrap{padding:5rem 2rem;max-width:1100px;margin:0 auto;}
+.feature-block{display:grid;grid-template-columns:1fr 1fr;gap:4rem;align-items:center;margin-bottom:6rem;}
+.feature-block.reverse{direction:rtl;}
+.feature-block.reverse>*{direction:ltr;}
+.feature-content .section-tag{margin-bottom:0.75rem;}
+.feature-content h2{font-size:clamp(1.6rem,2.8vw,2.2rem);font-weight:800;letter-spacing:-0.03em;margin-bottom:1rem;line-height:1.15;}
+.feature-content p{font-size:0.95rem;color:var(--gray);line-height:1.7;margin-bottom:1.5rem;}
+.feature-list{list-style:none;}
+.feature-list li{display:flex;align-items:flex-start;gap:0.7rem;font-size:0.9rem;margin-bottom:0.75rem;color:var(--gray);}
+.feature-list li::before{content:'✓';color:var(--blue);font-weight:700;font-size:0.9rem;margin-top:0.05rem;flex-shrink:0;}
+.feature-cta{display:inline-flex;align-items:center;gap:0.5rem;margin-top:1.5rem;color:var(--blue2);font-size:0.9rem;font-weight:600;text-decoration:none;transition:gap 0.2s;}
+.feature-cta:hover{gap:0.8rem;}
+.feature-mockup{background:var(--card);border:1px solid var(--border);border-radius:20px;padding:2rem;min-height:300px;}
+
+/* ATS mockup */
+.ats-score-display{text-align:center;margin-bottom:1.5rem;}
+.ats-big-score{font-size:3.5rem;font-weight:900;background:linear-gradient(135deg,var(--blue),var(--violet));-webkit-background-clip:text;-webkit-text-fill-color:transparent;background-clip:text;}
+.ats-label{font-size:0.75rem;color:var(--gray);margin-top:-0.3rem;}
+.ats-bar-wrap{margin-bottom:0.75rem;}
+.ats-bar-label{display:flex;justify-content:space-between;font-size:0.75rem;margin-bottom:0.3rem;}
+.ats-bar-label span:first-child{color:var(--gray);}
+.ats-bar-label span:last-child{color:var(--white);font-weight:600;}
+.ats-bar{height:6px;background:var(--border);border-radius:3px;overflow:hidden;}
+.ats-bar-fill{height:100%;border-radius:3px;background:linear-gradient(90deg,var(--blue),var(--violet));}
+.keyword-chips{display:flex;flex-wrap:wrap;gap:0.4rem;margin-top:1rem;}
+.chip{padding:0.25rem 0.6rem;border-radius:4px;font-size:0.7rem;font-weight:600;}
+.chip.found{background:rgba(59,130,246,0.15);color:var(--blue2);border:1px solid rgba(59,130,246,0.2);}
+.chip.miss{background:rgba(239,68,68,0.1);color:#FCA5A5;border:1px solid rgba(239,68,68,0.15);}
+
+/* Resume builder mockup */
+.resume-mini{background:white;border-radius:8px;padding:1rem;color:#1a1a1a;font-size:0.65rem;}
+.rm-header{background:#0F172A;color:white;padding:0.6rem;border-radius:4px;margin-bottom:0.5rem;text-align:center;}
+.rm-name{font-size:0.85rem;font-weight:800;letter-spacing:0.05em;}
+.rm-title{font-size:0.55rem;color:var(--blue2);margin-top:0.1rem;}
+.rm-sec{font-size:0.5rem;font-weight:800;letter-spacing:0.1em;text-transform:uppercase;color:#3B82F6;border-bottom:1px solid #e2e8f0;padding-bottom:0.2rem;margin:0.4rem 0 0.2rem;}
+.rm-line{height:3px;background:#e2e8f0;border-radius:2px;margin:0.15rem 0;}
+.rm-line.short{width:70%;}
+
+/* ── HOW IT WORKS ── */
+.how-section{padding:5rem 2rem;background:var(--navy2);border-top:1px solid var(--border);border-bottom:1px solid var(--border);}
+.how-inner{max-width:900px;margin:0 auto;text-align:center;}
+.steps{display:grid;grid-template-columns:repeat(3,1fr);gap:2rem;margin-top:3.5rem;position:relative;}
+.steps::before{content:'';position:absolute;top:2.5rem;left:20%;right:20%;height:1px;background:linear-gradient(90deg,transparent,var(--border),var(--border),transparent);}
+.step{position:relative;}
+.step-num{width:48px;height:48px;background:linear-gradient(135deg,var(--blue),var(--violet));border-radius:50%;display:flex;align-items:center;justify-content:center;font-weight:800;font-size:1rem;margin:0 auto 1rem;}
+.step h3{font-size:1rem;font-weight:700;margin-bottom:0.5rem;}
+.step p{font-size:0.85rem;color:var(--gray);line-height:1.6;}
+
+/* ── PRICING ── */
+.pricing-section{padding:5rem 2rem;max-width:900px;margin:0 auto;text-align:center;}
+.pricing-grid{display:grid;grid-template-columns:repeat(2,1fr);gap:1.5rem;margin-top:3rem;max-width:680px;margin-left:auto;margin-right:auto;}
+.plan-card{background:var(--card);border:1px solid var(--border);border-radius:20px;padding:2rem;text-align:left;position:relative;transition:all 0.3s;}
+.plan-card.featured{border-color:var(--blue);box-shadow:0 0 0 1px var(--blue),0 20px 60px rgba(59,130,246,0.15);}
+.plan-badge{position:absolute;top:-1px;left:50%;transform:translateX(-50%);background:linear-gradient(90deg,var(--blue),var(--violet));color:white;font-size:0.65rem;font-weight:800;padding:0.25rem 1rem;border-radius:0 0 8px 8px;letter-spacing:0.08em;text-transform:uppercase;white-space:nowrap;}
+.plan-name{font-size:0.8rem;font-weight:700;color:var(--gray);letter-spacing:0.1em;text-transform:uppercase;margin-bottom:0.5rem;}
+.plan-price{font-size:2.8rem;font-weight:900;letter-spacing:-0.04em;margin-bottom:0.2rem;}
+.plan-price span{font-size:1rem;font-weight:500;color:var(--gray);}
+.plan-period{font-size:0.8rem;color:var(--gray);margin-bottom:1.5rem;}
+.plan-features{list-style:none;margin-bottom:1.75rem;}
+.plan-features li{font-size:0.88rem;color:var(--gray);padding:0.4rem 0;display:flex;align-items:flex-start;gap:0.6rem;border-bottom:1px solid var(--border);}
+.plan-features li:last-child{border:none;}
+.plan-features li::before{content:'✓';color:var(--blue);font-weight:700;flex-shrink:0;margin-top:0.05rem;}
+.plan-features li.no::before{content:'✗';color:#4B5563;}
+.plan-features li.no{opacity:0.5;}
+.btn-plan{width:100%;padding:0.85rem;border-radius:10px;font-size:0.92rem;font-weight:700;cursor:pointer;transition:all 0.2s;border:none;}
+.btn-plan.free{background:var(--navy2);color:var(--white);border:1.5px solid var(--border);}
+.btn-plan.free:hover{border-color:var(--blue);color:var(--blue);}
+.btn-plan.pro{background:var(--blue);color:white;}
+.btn-plan.pro:hover{background:#2563EB;transform:translateY(-1px);}
+.pricing-note{font-size:0.8rem;color:var(--gray);margin-top:1.5rem;}
+.pricing-note a{color:var(--blue2);text-decoration:none;}
+
+/* ── TESTIMONIALS ── */
+.testimonials{padding:5rem 2rem;max-width:1100px;margin:0 auto;text-align:center;}
+.testi-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:1.25rem;margin-top:3rem;}
+.testi-card{background:var(--card);border:1px solid var(--border);border-radius:16px;padding:1.5rem;text-align:left;transition:border-color 0.2s;}
+.testi-card:hover{border-color:rgba(59,130,246,0.2);}
+.testi-stars{color:#FBBF24;font-size:0.85rem;margin-bottom:0.75rem;}
+.testi-text{font-size:0.88rem;color:var(--gray);line-height:1.65;margin-bottom:1rem;}
+.testi-author{font-size:0.8rem;font-weight:600;color:var(--white);}
+.testi-role{font-size:0.75rem;color:var(--gray);}
+
+/* ── FAQ ── */
+.faq-section{padding:5rem 2rem;max-width:720px;margin:0 auto;}
+.faq-item{border-bottom:1px solid var(--border);padding:1.25rem 0;}
+.faq-q{font-size:0.95rem;font-weight:600;cursor:pointer;display:flex;justify-content:space-between;align-items:center;gap:1rem;}
+.faq-q::after{content:'+';font-size:1.2rem;color:var(--gray);flex-shrink:0;transition:transform 0.3s;}
+.faq-item.open .faq-q::after{transform:rotate(45deg);color:var(--blue);}
+.faq-a{font-size:0.88rem;color:var(--gray);line-height:1.7;max-height:0;overflow:hidden;transition:max-height 0.3s ease,padding 0.3s;}
+.faq-item.open .faq-a{max-height:200px;padding-top:0.75rem;}
+
+/* ── FINAL CTA ── */
+.final-cta{padding:6rem 2rem;text-align:center;background:linear-gradient(180deg,transparent,rgba(59,130,246,0.05),transparent);border-top:1px solid var(--border);}
+.final-cta h2{font-size:clamp(1.8rem,3.5vw,2.8rem);font-weight:800;letter-spacing:-0.03em;margin-bottom:1rem;}
+.final-cta p{font-size:1rem;color:var(--gray);max-width:500px;margin:0 auto 2rem;}
+
+/* ── FOOTER ── */
+footer{border-top:1px solid var(--border);padding:2rem;text-align:center;}
+.footer-inner{max-width:900px;margin:0 auto;display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:1rem;}
+.footer-logo{font-size:1rem;font-weight:800;color:var(--white);}
+.footer-logo span{color:var(--blue);}
+.footer-links{display:flex;gap:1.5rem;}
+.footer-links a{color:var(--gray);text-decoration:none;font-size:0.82rem;transition:color 0.2s;}
+.footer-links a:hover{color:var(--white);}
+.footer-copy{color:var(--gray);font-size:0.78rem;width:100%;text-align:center;margin-top:0.5rem;}
+
+/* ── STATS ── */
+.stats-section{padding:3rem 2rem;max-width:800px;margin:0 auto;}
+.stats-grid{display:grid;grid-template-columns:repeat(4,1fr);gap:1.5rem;text-align:center;}
+.stat-item{padding:1.5rem;background:var(--card);border:1px solid var(--border);border-radius:16px;}
+.stat-num{font-size:2rem;font-weight:900;background:linear-gradient(135deg,var(--blue),var(--violet));-webkit-background-clip:text;-webkit-text-fill-color:transparent;background-clip:text;}
+.stat-label{font-size:0.78rem;color:var(--gray);margin-top:0.3rem;}
+
+/* ── RESPONSIVE ── */
+@media(max-width:900px){
+  nav{padding:1rem 1.5rem;}
+  .nav-links,.nav-cta{display:none;}
+  .hamburger{display:flex;}
+  .problem-grid,.testi-grid{grid-template-columns:1fr;}
+  .feature-block,.feature-block.reverse{grid-template-columns:1fr;direction:ltr;gap:2rem;}
+  .steps{grid-template-columns:1fr;gap:1.5rem;}
+  .steps::before{display:none;}
+  .pricing-grid{grid-template-columns:1fr;max-width:400px;}
+  .stats-grid{grid-template-columns:repeat(2,1fr);}
+  .hero-visual{flex-direction:column;align-items:center;}
+  .footer-inner{flex-direction:column;text-align:center;}
+}
+@media(max-width:600px){
+  .hero{padding:3rem 1.5rem;}
+  .section{padding:3rem 1.5rem;}
+  .hero h1{font-size:2rem;}
+  .btn-hero-primary,.btn-hero-secondary{width:100%;justify-content:center;}
+  .hero-actions{flex-direction:column;}
+}
+</style>
+</head>
+<body>
+
+<!-- ANNOUNCEMENT BAR -->
+<div id="announcementBar" onclick="document.getElementById('pricing').scrollIntoView({behavior:'smooth'})">
+  🎉 JobReady AI is live — 3 free ATS scans + 2 free resume builds every day. No card needed.
+  <button class="close-bar" onclick="event.stopPropagation();this.parentElement.style.display='none'">✕</button>
+</div>
+
+<!-- NAVBAR -->
+<nav id="navbar">
+  <a href="/" class="nav-logo">⚡ JobReady<span>AI</span></a>
+  <div class="nav-links">
+    <a href="#features">Features</a>
+    <a href="#how-it-works">How It Works</a>
+    <a href="#pricing">Pricing</a>
+    <a href="#faq">FAQ</a>
+  </div>
+  <div class="nav-cta">
+    <a href="/app.html" class="btn-outline">Log In</a>
+    <a href="/app.html?signup=1" class="btn-primary">Try Free →</a>
+  </div>
+  <div class="hamburger" onclick="toggleMobileMenu()">
+    <span></span><span></span><span></span>
+  </div>
+</nav>
+
+<!-- MOBILE MENU -->
+<div class="mobile-menu" id="mobileMenu">
+  <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:1rem;">
+    <span style="font-weight:800;font-size:1.1rem;">⚡ JobReadyAI</span>
+    <button onclick="toggleMobileMenu()" style="background:none;border:none;color:var(--white);font-size:1.5rem;cursor:pointer;">✕</button>
+  </div>
+  <a href="#features" onclick="toggleMobileMenu()">Features</a>
+  <a href="#how-it-works" onclick="toggleMobileMenu()">How It Works</a>
+  <a href="#pricing" onclick="toggleMobileMenu()">Pricing</a>
+  <a href="#faq" onclick="toggleMobileMenu()">FAQ</a>
+  <a href="/app.html" style="color:var(--blue2);">Log In</a>
+  <a href="/app.html?signup=1" style="color:var(--blue);font-weight:700;">Get Started Free →</a>
+</div>
+
+<!-- HERO -->
+<section class="hero">
+  <div class="hero-bg"></div>
+  <div class="hero-badge">⚡ Powered by Claude AI &nbsp;·&nbsp; Built for India</div>
+  <h1>Stop Getting Rejected.<br><span class="highlight">Start Getting Hired.</span></h1>
+  <p class="hero-sub">JobReady AI scores your resume against any job description, finds missing keywords, and helps you build world-class resumes — so you walk into every interview prepared.</p>
+  <div class="hero-actions">
+    <a href="/app.html#scorer" class="btn-hero-primary">⚡ Score My Resume Free</a>
+    <a href="/app.html#builder" class="btn-hero-secondary">Build My Resume →</a>
+  </div>
+  <div class="hero-trust">
+    <span>No credit card needed</span>
+    <span>3 free ATS scans daily</span>
+    <span>2 free resume builds daily</span>
+  </div>
+
+  <!-- Hero visual mockups -->
+  <div class="hero-visual">
+    <div class="mockup-card">
+      <div class="mc-label">ATS Resume Score</div>
+      <div class="score-ring">
+        <svg width="80" height="80" viewBox="0 0 80 80">
+          <circle cx="40" cy="40" r="32" fill="none" stroke="#1E293B" stroke-width="6"/>
+          <circle cx="40" cy="40" r="32" fill="none" stroke="url(#grad)" stroke-width="6" stroke-dasharray="201" stroke-dashoffset="36" stroke-linecap="round"/>
+          <defs><linearGradient id="grad" x1="0%" y1="0%" x2="100%" y2="0%"><stop offset="0%" stop-color="#3B82F6"/><stop offset="100%" stop-color="#7C3AED"/></linearGradient></defs>
+        </svg>
+        <div class="score-text">82</div>
+      </div>
+      <div style="text-align:center;font-size:0.72rem;color:var(--gray);margin-bottom:0.75rem;">Good — 3 improvements possible</div>
+      <div class="keyword-chips">
+        <span class="chip found">React.js</span>
+        <span class="chip found">Node.js</span>
+        <span class="chip missing">TypeScript</span>
+        <span class="chip found">REST API</span>
+        <span class="chip missing">Docker</span>
+      </div>
+    </div>
+    <div class="mockup-card">
+      <div class="mc-label">AI Resume Builder</div>
+      <div class="resume-mini">
+        <div class="rm-header">
+          <div class="rm-name">PRIYA SHARMA</div>
+          <div class="rm-title">Senior Software Engineer</div>
+        </div>
+        <div class="rm-sec">Experience</div>
+        <div class="rm-line"></div>
+        <div class="rm-line short"></div>
+        <div class="rm-line"></div>
+        <div class="rm-sec">Skills</div>
+        <div class="rm-line short"></div>
+        <div class="rm-line"></div>
+        <div class="rm-sec">Education</div>
+        <div class="rm-line short"></div>
+      </div>
+      <div style="margin-top:0.75rem;display:flex;gap:0.4rem;flex-wrap:wrap;">
+        <span style="background:rgba(59,130,246,0.1);color:var(--blue2);border-radius:4px;padding:0.2rem 0.5rem;font-size:0.68rem;">Classic</span>
+        <span style="background:rgba(124,58,237,0.1);color:var(--violet2);border-radius:4px;padding:0.2rem 0.5rem;font-size:0.68rem;">Modern</span>
+        <span style="background:rgba(15,23,42,0.8);color:var(--gray);border:1px solid var(--border);border-radius:4px;padding:0.2rem 0.5rem;font-size:0.68rem;">Minimal</span>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- SOCIAL PROOF -->
+<div class="social-proof">
+  <div class="social-proof-inner">
+    <div class="sp-item"><strong>2,000+</strong> job seekers helped</div>
+    <div class="sp-item"><div class="sp-stars">★★★★★</div><strong>4.9/5</strong> rating</div>
+    <div class="sp-item"><strong>89%</strong> got interviews after using ATS scorer</div>
+    <div class="sp-item">Used by job seekers across <strong>India</strong></div>
+  </div>
+</div>
+
+<!-- PROBLEM -->
+<div class="section" id="features">
+  <div class="section-tag">The Problem</div>
+  <h2 class="section-title">Why Good Candidates Get Rejected</h2>
+  <p class="section-sub">It's not your skills. It's how your resume is being screened before a human ever sees it.</p>
+  <div class="problem-grid">
+    <div class="problem-card">
+      <div class="problem-stat">75%</div>
+      <div class="problem-icon">🤖</div>
+      <h3>ATS Bots Reject First</h3>
+      <p>3 in 4 resumes are rejected by Applicant Tracking Systems before a recruiter reads a single word.</p>
+    </div>
+    <div class="problem-card">
+      <div class="problem-stat">68%</div>
+      <div class="problem-icon">😰</div>
+      <h3>Missing the Right Keywords</h3>
+      <p>Most candidates don't match the exact keywords in the job description that ATS systems scan for.</p>
+    </div>
+    <div class="problem-card">
+      <div class="problem-stat">4 mo.</div>
+      <div class="problem-icon">🔁</div>
+      <h3>Applying Blind</h3>
+      <p>Average job search in India takes 4 months because candidates don't know what's wrong with their resume.</p>
+    </div>
+  </div>
+</div>
+
+<!-- FEATURES -->
+<div class="features-wrap">
+
+  <!-- Tool 1: ATS Scorer -->
+  <div class="feature-block">
+    <div class="feature-content">
+      <div class="section-tag">Tool 1</div>
+      <h2>ATS Resume Scorer</h2>
+      <p>Paste any job description + upload your resume. Get an instant compatibility score with exactly what's missing and how to fix it.</p>
+      <ul class="feature-list">
+        <li>Overall ATS compatibility score (0–100)</li>
+        <li>Keyword match analysis — found vs missing</li>
+        <li>Section completeness check</li>
+        <li>Line-by-line improvement suggestions</li>
+        <li>AI rewrites weak sections for you</li>
+        <li>Downloadable PDF analysis report</li>
+      </ul>
+      <a href="/app.html#scorer" class="feature-cta">Score my resume →</a>
+    </div>
+    <div class="feature-mockup">
+      <div class="ats-score-display">
+        <div class="ats-big-score">87</div>
+        <div class="ats-label">ATS Compatibility Score</div>
+      </div>
+      <div class="ats-bar-wrap">
+        <div class="ats-bar-label"><span>Keyword Match</span><span>91%</span></div>
+        <div class="ats-bar"><div class="ats-bar-fill" style="width:91%"></div></div>
+      </div>
+      <div class="ats-bar-wrap">
+        <div class="ats-bar-label"><span>Section Score</span><span>85%</span></div>
+        <div class="ats-bar"><div class="ats-bar-fill" style="width:85%"></div></div>
+      </div>
+      <div class="ats-bar-wrap">
+        <div class="ats-bar-label"><span>Readability</span><span>88%</span></div>
+        <div class="ats-bar"><div class="ats-bar-fill" style="width:88%"></div></div>
+      </div>
+      <div style="font-size:0.75rem;color:var(--gray);margin:1rem 0 0.4rem;font-weight:600;">Missing Keywords</div>
+      <div class="keyword-chips">
+        <span class="chip miss">TypeScript</span>
+        <span class="chip miss">Docker</span>
+        <span class="chip miss">CI/CD</span>
+        <span class="chip found">React.js</span>
+        <span class="chip found">Node.js</span>
+        <span class="chip found">REST API</span>
+      </div>
+    </div>
+  </div>
+
+  <!-- Tool 2: Resume Builder -->
+  <div class="feature-block reverse">
+    <div class="feature-content">
+      <div class="section-tag">Tool 2</div>
+      <h2>AI Resume Builder</h2>
+      <p>Fill in your details once. AI generates a world-class, ATS-optimized resume with powerful bullet points and quantified achievements.</p>
+      <ul class="feature-list">
+        <li>3 premium ATS-optimized templates</li>
+        <li>AI writes powerful CAR-format bullet points</li>
+        <li>Quantified achievements with Indian metrics (₹ crore, %)</li>
+        <li>Live editing with contentEditable</li>
+        <li>Font selector — 5 styles</li>
+        <li>One-click PDF download</li>
+      </ul>
+      <a href="/app.html#builder" class="feature-cta">Build my resume →</a>
+    </div>
+    <div class="feature-mockup">
+      <div style="display:flex;gap:0.5rem;margin-bottom:1rem;">
+        <div style="flex:1;background:rgba(59,130,246,0.1);border:1px solid rgba(59,130,246,0.2);border-radius:6px;padding:0.5rem;text-align:center;font-size:0.7rem;font-weight:600;color:var(--blue2);cursor:pointer;">Classic</div>
+        <div style="flex:1;background:var(--navy2);border:1px solid var(--border);border-radius:6px;padding:0.5rem;text-align:center;font-size:0.7rem;font-weight:600;color:var(--gray);cursor:pointer;">Modern</div>
+        <div style="flex:1;background:var(--navy2);border:1px solid var(--border);border-radius:6px;padding:0.5rem;text-align:center;font-size:0.7rem;font-weight:600;color:var(--gray);cursor:pointer;">Minimal</div>
+      </div>
+      <div class="resume-mini">
+        <div class="rm-header">
+          <div class="rm-name">RAHUL MEHTA</div>
+          <div class="rm-title">Product Manager · Mumbai</div>
+        </div>
+        <div style="padding:0.5rem;font-size:0.6rem;color:#334155;line-height:1.4;">
+          <div class="rm-sec">Experience</div>
+          <div style="font-weight:700;font-size:0.62rem;">Senior PM · Flipkart &nbsp;<span style="float:right;font-weight:400;color:#64748b;">2021–Present</span></div>
+          <div style="color:#64748b;font-size:0.57rem;margin:0.1rem 0;">E-Commerce · Bangalore</div>
+          <div style="margin-top:0.2rem;">• Spearheaded checkout redesign, boosting conversion by 34%</div>
+          <div>• Managed ₹12Cr quarterly budget across 3 product teams</div>
+          <div class="rm-sec">Skills</div>
+          <div>Agile · Jira · SQL · A/B Testing · Roadmap Planning</div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+</div>
+
+<!-- HOW IT WORKS -->
+<section class="how-section" id="how-it-works">
+  <div class="how-inner">
+    <div class="section-tag" style="display:inline-block;">Process</div>
+    <h2 class="section-title" style="margin:0.75rem auto 0.5rem;">Get Hired in 3 Simple Steps</h2>
+    <p class="section-sub" style="margin:0 auto;">Takes less than 5 minutes. No technical skills needed.</p>
+    <div class="steps">
+      <div class="step">
+        <div class="step-num">1</div>
+        <h3>Upload Your Resume</h3>
+        <p>Paste your resume text or upload a PDF. Then paste the job description you're applying for.</p>
+      </div>
+      <div class="step">
+        <div class="step-num">2</div>
+        <h3>AI Scores & Analyzes</h3>
+        <p>Our AI gives you an ATS score, finds missing keywords, and tells you exactly how to improve.</p>
+      </div>
+      <div class="step">
+        <div class="step-num">3</div>
+        <h3>Apply with Confidence</h3>
+        <p>Fix your resume using our suggestions, then apply knowing your resume will pass ATS screening.</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- STATS -->
+<div class="stats-section">
+  <div class="stats-grid">
+    <div class="stat-item"><div class="stat-num">2K+</div><div class="stat-label">Job Seekers Helped</div></div>
+    <div class="stat-item"><div class="stat-num">89%</div><div class="stat-label">Got Interviews</div></div>
+    <div class="stat-item"><div class="stat-num">4.9★</div><div class="stat-label">Average Rating</div></div>
+    <div class="stat-item"><div class="stat-num">3/day</div><div class="stat-label">Free ATS Scans</div></div>
+  </div>
+</div>
+
+<!-- PRICING -->
+<section class="pricing-section" id="pricing">
+  <div class="section-tag" style="display:inline-block;">Pricing</div>
+  <h2 class="section-title" style="margin:0.75rem auto 0.5rem;">Simple, Honest Pricing</h2>
+  <p class="section-sub" style="margin:0 auto;">Start free. Upgrade when you need more.</p>
+
+  <div class="pricing-grid">
+    <!-- Free -->
+    <div class="plan-card">
+      <div class="plan-name">Free Forever</div>
+      <div class="plan-price">₹0<span>/mo</span></div>
+      <div class="plan-period">No credit card needed</div>
+      <ul class="plan-features">
+        <li>3 ATS resume scans / day</li>
+        <li>2 resume builds / day</li>
+        <li>3 templates</li>
+        <li>Full AI analysis</li>
+        <li>PDF download</li>
+        <li class="no">Unlimited usage</li>
+        <li class="no">Priority AI speed</li>
+      </ul>
+      <a href="/app.html" class="btn-plan free">Get Started Free</a>
+    </div>
+
+    <!-- Pro -->
+    <div class="plan-card featured">
+      <div class="plan-badge">⭐ Most Popular</div>
+      <div class="plan-name">Pro</div>
+      <div class="plan-price">₹99<span>/mo</span></div>
+      <div class="plan-period">Less than a cup of coffee</div>
+      <ul class="plan-features">
+        <li>Unlimited ATS scans</li>
+        <li>Unlimited resume builds</li>
+        <li>All 3 templates</li>
+        <li>Full AI analysis</li>
+        <li>PDF download</li>
+        <li>Unlimited daily usage</li>
+        <li>Priority AI speed</li>
+      </ul>
+      <button class="btn-plan pro" onclick="window.location.href='/app.html?upgrade=1'">Upgrade to Pro — ₹99/mo</button>
+    </div>
+  </div>
+
+  <div class="pricing-note">
+    🔒 Secure payment via Razorpay &nbsp;·&nbsp; Instant activation &nbsp;·&nbsp; Cancel anytime &nbsp;·&nbsp; 7-day refund
+  </div>
+</section>
+
+<!-- TESTIMONIALS -->
+<section class="testimonials">
+  <div class="section-tag" style="display:inline-block;">Success Stories</div>
+  <h2 class="section-title" style="margin:0.75rem auto 0.5rem;">Real People. Real Offers.</h2>
+  <div class="testi-grid">
+    <div class="testi-card">
+      <div class="testi-stars">★★★★★</div>
+      <p class="testi-text">"My ATS score went from 42 to 89 after using JobReady AI. Got 3 interview calls the same week. This tool is a game changer."</p>
+      <div class="testi-author">Rahul M.</div>
+      <div class="testi-role">Software Engineer, Bangalore</div>
+    </div>
+    <div class="testi-card">
+      <div class="testi-stars">★★★★★</div>
+      <p class="testi-text">"I'd been applying for 4 months with no response. Used JobReady AI for a week and fixed my resume. Got an offer from a Series B startup."</p>
+      <div class="testi-author">Arjun K.</div>
+      <div class="testi-role">Product Manager, Delhi</div>
+    </div>
+    <div class="testi-card">
+      <div class="testi-stars">★★★★★</div>
+      <p class="testi-text">"The keyword suggestions alone are worth it. My resume finally started getting responses after adding the missing keywords it found."</p>
+      <div class="testi-author">Sneha R.</div>
+      <div class="testi-role">Data Analyst, Mumbai</div>
+    </div>
+    <div class="testi-card">
+      <div class="testi-stars">★★★★★</div>
+      <p class="testi-text">"As a fresher with no connections, this leveled the playing field for me completely. Built my resume in 10 minutes and got shortlisted."</p>
+      <div class="testi-author">Vikram T.</div>
+      <div class="testi-role">CS Graduate, Hyderabad</div>
+    </div>
+    <div class="testi-card">
+      <div class="testi-stars">★★★★★</div>
+      <p class="testi-text">"The executive template looks incredible. My manager said it was the best resume he'd ever seen from a candidate."</p>
+      <div class="testi-author">Priya S.</div>
+      <div class="testi-role">MBA, Pune</div>
+    </div>
+    <div class="testi-card">
+      <div class="testi-stars">★★★★★</div>
+      <p class="testi-text">"Worth every rupee. The AI bullet points are so much better than anything I could write myself. Got hired at 40% salary hike."</p>
+      <div class="testi-author">Ananya D.</div>
+      <div class="testi-role">UI/UX Designer, Chennai</div>
+    </div>
+  </div>
+</section>
+
+<!-- FAQ -->
+<section class="faq-section" id="faq">
+  <div style="text-align:center;margin-bottom:3rem;">
+    <div class="section-tag" style="display:inline-block;">FAQ</div>
+    <h2 class="section-title" style="margin:0.75rem 0 0.5rem;">Common Questions</h2>
+  </div>
+
+  <div class="faq-item">
+    <div class="faq-q" onclick="toggleFaq(this)">Is my resume data safe?</div>
+    <div class="faq-a">Yes. We do not store your resume data. It is sent directly to the AI for analysis and immediately discarded. We never share your data with third parties.</div>
+  </div>
+  <div class="faq-item">
+    <div class="faq-q" onclick="toggleFaq(this)">Which AI powers JobReady AI?</div>
+    <div class="faq-a">We use Claude by Anthropic — one of the world's most capable AI models. All AI calls go through our secure backend. Your data never touches the frontend.</div>
+  </div>
+  <div class="faq-item">
+    <div class="faq-q" onclick="toggleFaq(this)">What's included in the free plan?</div>
+    <div class="faq-a">Free users get 3 ATS resume scans per day and 2 resume builds per day. Full AI analysis, all 3 templates, and PDF download are all included. No credit card needed.</div>
+  </div>
+  <div class="faq-item">
+    <div class="faq-q" onclick="toggleFaq(this)">How accurate is the ATS score?</div>
+    <div class="faq-a">Our ATS analysis is based on real ATS patterns used by companies in India and globally. It checks keyword density, section completeness, formatting, and readability — the same criteria real ATS systems use.</div>
+  </div>
+  <div class="faq-item">
+    <div class="faq-q" onclick="toggleFaq(this)">Can I cancel my Pro plan anytime?</div>
+    <div class="faq-a">Yes. Cancel anytime from your dashboard. No questions asked. We also offer a 7-day refund if you're not satisfied.</div>
+  </div>
+  <div class="faq-item">
+    <div class="faq-q" onclick="toggleFaq(this)">Does this work for any job or industry?</div>
+    <div class="faq-a">Yes. JobReady AI works for any role in any industry — tech, finance, marketing, operations, sales, design, and more. Just paste the job description and it tailors the analysis to that role.</div>
+  </div>
+  <div class="faq-item">
+    <div class="faq-q" onclick="toggleFaq(this)">When does my daily limit reset?</div>
+    <div class="faq-a">Free limits reset every day at midnight IST (Indian Standard Time). Pro users have no daily limits.</div>
+  </div>
+</section>
+
+<!-- FINAL CTA -->
+<section class="final-cta">
+  <h2>Your Dream Job is One<br>Preparation Away</h2>
+  <p>Join 2,000+ job seekers who stopped guessing and started getting hired.</p>
+  <a href="/app.html" class="btn-hero-primary" style="display:inline-flex;">⚡ Get Started Free — No Card Needed</a>
+  <div style="margin-top:1rem;font-size:0.8rem;color:var(--gray);">3 ATS scans + 2 resume builds free every day</div>
+</section>
+
+<!-- FOOTER -->
+<footer>
+  <div class="footer-inner">
+    <div class="footer-logo">⚡ JobReady<span>AI</span></div>
+    <div class="footer-links">
+      <a href="/privacy.html">Privacy</a>
+      <a href="/terms.html">Terms</a>
+      <a href="mailto:support@jobreadyai.com">Contact</a>
+    </div>
+  </div>
+  <div class="footer-copy">© 2025 JobReady AI · Built with ❤️ in India · <a href="https://jobreadyai.com" style="color:var(--blue2);text-decoration:none;">jobreadyai.com</a></div>
+</footer>
+
+<script>
+// Navbar scroll
+window.addEventListener('scroll', () => {
+  document.getElementById('navbar').classList.toggle('scrolled', window.scrollY > 20);
+});
+
+// Mobile menu
+function toggleMobileMenu() {
+  document.getElementById('mobileMenu').classList.toggle('open');
+}
+
+// FAQ
+function toggleFaq(el) {
+  const item = el.closest('.faq-item');
+  const isOpen = item.classList.contains('open');
+  document.querySelectorAll('.faq-item').forEach(i => i.classList.remove('open'));
+  if (!isOpen) item.classList.add('open');
+}
+
+// Smooth scroll for nav links
+document.querySelectorAll('a[href^="#"]').forEach(a => {
+  a.addEventListener('click', e => {
+    e.preventDefault();
+    document.querySelector(a.getAttribute('href'))?.scrollIntoView({ behavior: 'smooth' });
+  });
+});
+
+// Animate stats on scroll
+const observer = new IntersectionObserver((entries) => {
+  entries.forEach(entry => {
+    if (entry.isIntersecting) {
+      entry.target.style.opacity = '1';
+      entry.target.style.transform = 'translateY(0)';
+    }
+  });
+}, { threshold: 0.1 });
+
+document.querySelectorAll('.problem-card,.testi-card,.step,.stat-item,.plan-card').forEach(el => {
+  el.style.opacity = '0';
+  el.style.transform = 'translateY(24px)';
+  el.style.transition = 'opacity 0.5s ease, transform 0.5s ease';
+  observer.observe(el);
+});
+</script>
+</body>
+</html>
